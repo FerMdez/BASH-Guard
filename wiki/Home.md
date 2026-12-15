@@ -21,9 +21,9 @@ stopping services, formatting disks, rebooting, editing critical configuration�
 | ❓ **Confirmation** | `y/N` (default **No**) and, for deletions, **`t` = Trash** |
 
 ```text
+admin@nas01 $ rm file.txt
 ╭─ ◆ bash-guard ─────────────────────────────────────────── ■■■□□ MEDIUM RISK
 │
-│  admin@nas01 $ rm file.txt
 │
 │  ▲ WHAT THIS COMMAND WILL DO
 │      ➜ Permanently delete "file.txt"

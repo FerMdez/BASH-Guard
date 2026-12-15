@@ -25,7 +25,16 @@ jobs:
         # Native amd64 and arm64 runners.
         os: [ubuntu-24.04, ubuntu-24.04-arm]
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repository)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          # push: refs/heads/<branch> · pull_request: refs/pull/<N>/merge
+          git fetch -q --no-tags --depth=1 origin "+${GITHUB_REF}:refs/remotes/origin/ci"
+          git checkout -q --detach refs/remotes/origin/ci
+          echo "HEAD: $(git rev-parse HEAD) ($(git rev-parse --show-object-format))"
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -61,7 +70,15 @@ jobs:
           - { arch: arm64, runner: ubuntu-24.04-arm, image: "debian:12" }
           - { arch: arm64, runner: ubuntu-24.04-arm, image: "ubuntu:24.04" }
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repository)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch -q --no-tags --depth=1 origin "+${GITHUB_REF}:refs/remotes/origin/ci"
+          git checkout -q --detach refs/remotes/origin/ci
+          echo "HEAD: $(git rev-parse HEAD) ($(git rev-parse --show-object-format))"
       # Built in Debian 12 (glibc 2.36): installs on Debian 12+ / Ubuntu 24.04+.
       - name: Build .deb (Debian 12)
         run: |

@@ -39,9 +39,9 @@ configuration…). **After you press ENTER and before anything runs**, it shows:
   **move to the recycle bin** (purged automatically after 30 days, configurable).
 
 ```text
+admin@nas01 $ rm -r project notes.txt
 ╭─ ◆ bash-guard ─────────────────────────────────────────── ■■■■□ HIGH RISK
 │
-│  admin@nas01 $ rm -r project notes.txt
 │
 │  ▲ WHAT THIS COMMAND WILL DO
 │      ➜ Permanently delete 2 items

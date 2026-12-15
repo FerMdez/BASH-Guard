@@ -40,9 +40,9 @@ ejecute nada**, muestra:
   **mover a la papelera** (se purga automáticamente a los 30 días, configurable).
 
 ```text
+admin@nas01 $ rm -r proyecto notas.txt
 ╭─ ◆ bash-guard ─────────────────────────────────────────── ■■■■□ RIESGO ALTO
 │
-│  admin@nas01 $ rm -r proyecto notas.txt
 │
 │  ▲ QUÉ VA A HACER ESTE COMANDO
 │      ➜ Eliminar permanentemente 2 elementos

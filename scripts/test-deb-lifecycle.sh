@@ -139,6 +139,10 @@ if [[ -n $PREVIOUS || -n $REPO_URL ]]; then
     ok "previous version installed: $OLD"
     if dpkg --compare-versions "$OLD" ge "$(pkg_version "$DEB")"; then
       echo "  (installed version $OLD >= $(pkg_version "$DEB"): upgrade test not applicable)"
+      # The installed package is NOT the one under test (e.g. the same version
+      # already published, rebuilt with other timestamps): remove it so the
+      # rest of the test runs on $DEB, installed from scratch.
+      "${APT[@]}" purge bash-guard >/dev/null
     else
       # Simulate an administrator's change that must survive the upgrade.
       bash-guard config set trash.retention_days 17 >/dev/null
@@ -148,6 +152,14 @@ if [[ -n $PREVIOUS || -n $REPO_URL ]]; then
       check "administrator's setting preserved" test "$(bash-guard config get trash.retention_days)" = 17
       check "hook block present exactly once"   test "$(grep -cF '# >>> bash-guard >>>' /etc/bash.bashrc)" = 1
     fi
+  fi
+  # From here on only the package under test may be a candidate: with the
+  # repository still configured, a published package with the SAME version but
+  # different content (different build timestamps) competes with $DEB and APT
+  # treats "install --reinstall $DEB" as a downgrade.
+  if [[ -n $REPO_URL ]]; then
+    rm -f /etc/apt/sources.list.d/bash-guard.sources /etc/apt/keyrings/bash-guard-test-keyring.*
+    "${APT[@]}" update >/dev/null
   fi
 fi
 
