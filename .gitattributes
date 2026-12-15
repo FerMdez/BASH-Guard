@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.sh text eol=lf
+packaging/** text eol=lf
+*.deb binary
+*.gpg binary
+*.png binary

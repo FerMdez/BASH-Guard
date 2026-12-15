@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📚 Documentation
+    url: https://github.com/FerMdez/BASH-Guard/wiki
+    about: Installation, usage, configuration, FAQ and troubleshooting.
+  - name: 🌐 Website
+    url: https://bash-guard.fermdez.net/
+    about: Official website of the project.
+  - name: 🔒 Report a vulnerability
+    url: https://github.com/FerMdez/BASH-Guard/security/advisories/new
+    about: Please report security issues privately.

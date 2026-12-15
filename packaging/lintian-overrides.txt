@@ -1,0 +1,3 @@
+no-manual-page
+statically-linked-binary
+initial-upload-closes-no-bugs

@@ -1,0 +1,1 @@
+🛡️ **bash-guard** · GPL-3.0-only · [Website](https://bash-guard.fermdez.net/) · [Source code](https://github.com/FerMdez/BASH-Guard) · [Releases](https://github.com/FerMdez/BASH-Guard/releases) · [Issues](https://github.com/FerMdez/BASH-Guard/issues) · 💖 [Sponsor / Patrocinar](https://github.com/sponsors/FerMdez)

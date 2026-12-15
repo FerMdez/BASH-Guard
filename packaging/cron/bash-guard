@@ -1,0 +1,6 @@
+#!/bin/sh
+# bash-guard: daily purge of the trash (/etc/cron.daily/bash-guard).
+# On systemd hosts the bash-guard-purge.timer does this job, so skip.
+[ -d /run/systemd/system ] && exit 0
+[ -x /usr/bin/bash-guard ] || exit 0
+exec /usr/bin/bash-guard trash purge --quiet

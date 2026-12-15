@@ -1,0 +1,11 @@
+[Unit]
+Description=bash-guard: daily cleanup of the trash
+Documentation=man:bash-guard(1)
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,18 @@
+name: 💡 Feature request
+description: Suggest a new analyzer, rule or improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Which mistake would this prevent? Give a concrete command line.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: What should bash-guard explain, simulate or warn about?
+    validations:
+      required: true

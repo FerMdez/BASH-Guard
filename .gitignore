@@ -1,0 +1,53 @@
+# =============================================================================
+#  .gitignore — bash-guard
+# =============================================================================
+
+# --- Build output -------------------------------------------------------------
+/target/
+/dist/
+/apt-repo/
+/vendor/
+*.deb
+*.ddeb
+*.changes
+*.buildinfo
+*.dsc
+*.tar.gz
+*.tar.xz
+SHA256SUMS
+SHA256SUMS.asc
+
+# --- Rust ---------------------------------------------------------------------
+**/*.rs.bk
+*.pdb
+/.cargo/config.toml
+/.cargo/credentials*
+
+# --- Secrets: never commit them -------------------------------------------
+*.key
+*.pem
+*.p12
+*.pfx
+*.gpg
+!/packaging/keyrings/*.asc
+private*.asc
+*secret*
+*.secret
+.env
+.env.*
+.netrc
+.git-credentials
+
+# --- Editors / OS ----------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Scratch ----------------------------------------------------------------------
+/.scratch/
+/tmp/

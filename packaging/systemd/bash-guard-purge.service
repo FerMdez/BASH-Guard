@@ -1,0 +1,15 @@
+[Unit]
+Description=bash-guard: delete trash items older than the retention period
+Documentation=man:bash-guard(1)
+ConditionPathIsDirectory=/var/lib/bash-guard/trash
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash-guard trash purge --quiet
+Nice=19
+IOSchedulingClass=idle
+PrivateTmp=true
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=/var/lib/bash-guard
+NoNewPrivileges=true

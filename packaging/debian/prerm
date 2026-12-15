@@ -1,0 +1,21 @@
+#!/bin/sh
+# prerm script for bash-guard
+set -e
+
+TIMER=bash-guard-purge.timer
+
+case "$1" in
+    remove|deconfigure)
+        # Stop the timer (it is disabled for good in postrm purge, so that a
+        # plain "remove" + reinstall keeps the administrator's choice).
+        if [ -z "${DPKG_ROOT:-}" ] && [ -d /run/systemd/system ]; then
+            deb-systemd-invoke stop "$TIMER" bash-guard-purge.service >/dev/null 2>&1 || true
+        fi
+        ;;
+    upgrade|failed-upgrade)
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

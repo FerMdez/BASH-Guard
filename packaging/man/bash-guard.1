@@ -1,0 +1,163 @@
+.TH BASH-GUARD 1 "December 2026" "bash-guard 1.0.0" "User Commands"
+.SH NAME
+bash-guard \- safety net for critical Bash commands: explain, simulate and confirm
+.SH SYNOPSIS
+.B bash-guard
+[\fIcommand\fR] [\fIoptions\fR]
+.br
+.B bash-guard
+.BR \-h | \-\-help | help " [" trash | config | rules ]
+.SH DESCRIPTION
+.B bash-guard
+protects production servers, NAS and other critical machines from mistakes
+typed in an interactive Bash session.
+.PP
+After installation every interactive Bash shell loads a small hook
+(\fI/usr/share/bash-guard/bash-guard.bash\fR). When a critical command is typed
+and ENTER is pressed (deleting files, changing firewall rules or IP addresses,
+removing packages, stopping services, formatting disks, rebooting, editing
+critical configuration...) the command is \fBnot\fR executed immediately.
+Instead, bash-guard shows a card with:
+.IP \(bu 2
+what the command is going to do;
+.IP \(bu 2
+a simulation of the consequences (files and sizes that would disappear,
+packages that APT would remove, units that depend on a service, whether your
+SSH session could be cut...);
+.IP \(bu 2
+warnings, tips and the risk level (low, medium, high, critical);
+.IP \(bu 2
+a confirmation question whose default answer is \fBNo\fR.
+.PP
+Answers: \fBy\fR (yes, run it), \fBN\fR or ENTER (cancel everything) and, for
+deletions, \fBt\fR (move the files to the bash-guard trash instead of deleting
+them). In Spanish the keys are \fBs\fR / \fBN\fR / \fBp\fR.
+.PP
+Scripts, cron jobs and non-interactive shells are never affected.
+.SH COMMANDS
+.TP
+.BR help " [" trash | config | rules "], " \-h ", " \-\-help
+Show the help.
+.TP
+.B status
+Protection state, configuration summary, trash usage and the daily cleanup job.
+.TP
+.BI explain " \(dqcommand line\(dq"
+Show the warning card for a command without running it.
+.TP
+.BR rules " [" list ]
+List categories and guarded commands.
+.TP
+.BI "rules add " "category command" ...
+Guard more commands.
+.TP
+.BI "rules remove " command ...
+Stop guarding commands.
+.TP
+.BR "rules enable" | disable " \fIcategory\fR"
+Switch a whole category on or off.
+.TP
+.BR "trash list" " [" \-\-all ]
+List the items in the trash (root with \-\-all: every user).
+.TP
+.BI "trash restore " ref " \fR[\fB\-\-to \fIpath\fR]"
+Restore an item. \fIref\fR is the list number (1 = newest), the ID, a unique
+ID prefix, the original path or the file name.
+.TP
+.BI "trash info " ref
+Details of one item.
+.TP
+.BI "trash delete " ref ...
+Delete items permanently.
+.TP
+.BR "trash empty" " [" \-\-all "] [" \-y ]
+Empty the trash.
+.TP
+.BI "trash put " path ...
+Move paths to the trash manually.
+.TP
+.BR "trash purge" " [" "\-\-days \fIN\fR" "] [" \-\-quiet ]
+Delete items older than the retention period (run daily by
+\fIbash-guard-purge.timer\fR or \fI/etc/cron.daily/bash-guard\fR).
+.TP
+.B trash setup
+Create the trash directory with the right permissions (root).
+.TP
+.BR config " [" show | path | edit | validate | reset ]
+Show, edit (validated, atomic save) or check the master configuration.
+.TP
+.BI "config get " key
+.TQ
+.BI "config set " "key value"
+Read or change a value, e.g. \fBtrash.retention_days\fR. Comments in the file
+are preserved.
+.TP
+.BR lang " [" en | es ]
+Show or change the interface language.
+.TP
+.BR enable " | " disable " [" \-y ]
+Switch the protection on or off for the whole system.
+.TP
+.B reload
+Reload the list of guarded commands in the current shell.
+.TP
+.BR version ", " \-V ", " \-\-version
+Show the version, the author and the project website.
+.SH SKIPPING THE CHECK
+.TP
+.BI "command " "cmd args"
+Runs the real command directly (standard Bash builtin).
+.TP
+.BI "BASH_GUARD=off " "cmd args"
+One-off bypass, allowed when \fBgeneral.allow_bypass = true\fR. Every bypass is
+logged.
+.SH FILES
+.TP
+.I /etc/bash-guard/config.toml
+Master configuration: language, colors, minimum risk, trash directory and
+retention, protected paths, essential packages, critical services, command
+categories and custom rules.
+.TP
+.I /var/lib/bash-guard/trash/<uid>/
+Private trash folder of each user (\fIfiles/\fR and \fIinfo/\fR).
+.TP
+.I /usr/share/bash-guard/bash-guard.bash
+Interactive shell hook, loaded from \fI/etc/bash.bashrc\fR and
+\fI/etc/profile.d/bash-guard.sh\fR.
+.SH ENVIRONMENT
+.TP
+.B BASH_GUARD=off
+Skip the confirmation (if allowed).
+.TP
+.B BASH_GUARD_NO_HOOK=1
+Do not load the hook in this shell (must be set before \fI/etc/bash.bashrc\fR runs).
+.TP
+.B BASH_GUARD_CONFIG
+Alternative configuration file (testing).
+.TP
+.B NO_COLOR
+Disable colors.
+.SH EXIT STATUS OF THE GUARDED COMMAND
+When the user cancels, the command returns status 1 without being executed.
+When the items are moved to the trash, it returns 0.
+.SH AUDIT
+Every decision (run, cancel, trash, bypass) is logged to syslog with the tag
+\fBbash-guard\fR: \fBjournalctl \-t bash-guard\fR.
+.SH LIMITATIONS
+bash-guard is a safety net against human mistakes, not a security boundary: it
+protects interactive Bash sessions, not other shells, programs or malicious
+users (who can always run \fBcommand\fR or call \fI/usr/bin/rm\fR directly).
+.SH VERSION
+bash-guard 1.0.0
+.SH AUTHOR
+Fernando M\['e]ndez Torrubiano
+.br
+Website:
+.UR https://fermdez.net/
+.UE
+.SH SEE ALSO
+.BR rm (1),
+.BR ufw (8),
+.BR iptables (8),
+.BR apt (8),
+.BR systemctl (1)

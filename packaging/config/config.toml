@@ -1,0 +1,209 @@
+# =============================================================================
+#   bash-guard - master configuration file
+#   /etc/bash-guard/config.toml
+# =============================================================================
+#   Edit safely with:   sudo bash-guard config edit      (validated on save)
+#   Quick changes:      sudo bash-guard config set trash.retention_days 15
+#                       sudo bash-guard lang es
+#                       sudo bash-guard rules add disk mytool
+#   Check the file:     bash-guard config validate
+#
+#   Changes apply immediately to new checks. Shells that are already open
+#   refresh their list of guarded commands after any `bash-guard ...` call
+#   (for example `bash-guard reload`); new shells always use the latest list.
+# =============================================================================
+
+[general]
+# Master switch. false = bash-guard never interrupts any command.
+enabled = true
+
+# Interface language: "en" (English) or "es" (Espanol).
+# The installer sets "es" automatically when the system locale is Spanish.
+language = "en"
+
+# Colors: "auto" (only on terminals, honours NO_COLOR), "always" or "never".
+color = "auto"
+
+# Unicode symbols and box drawing. Set to false for very old terminals/consoles.
+unicode = true
+
+# Minimum risk level that asks for confirmation: "low", "medium", "high" or
+# "critical". Commands analysed below this level run without interruption.
+min_risk = "low"
+
+# Seconds to wait for an answer before cancelling automatically (0 = forever).
+prompt_timeout = 0
+
+# Allow a deliberate one-off bypass:  BASH_GUARD=off rm file.txt
+# or for a whole session:            export BASH_GUARD=off
+# Set to false on servers where nobody should be able to skip the check.
+allow_bypass = true
+
+# Warn when a firewall / network / service change may cut your SSH session.
+ssh_lockout_check = true
+
+[trash]
+# Offer the "move to trash" option when deleting files or directories.
+enabled = true
+
+# Recycle-bin directory (created by the installer, one private folder per user).
+dir = "/var/lib/bash-guard/trash"
+
+# Days an item stays in the trash before the daily job deletes it for good.
+retention_days = 30
+
+# Items bigger than this (in MiB) are not offered the trash option (0 = no limit).
+max_item_size_mb = 0
+
+[audit]
+# Log every decision (run / cancel / trash) to syslog:  journalctl -t bash-guard
+syslog = true
+
+[rules]
+# Deleting, moving or changing permissions of these exact paths is CRITICAL.
+protected_paths = [
+    "/", "/bin", "/boot", "/dev", "/etc", "/home", "/lib", "/lib32", "/lib64",
+    "/media", "/mnt", "/opt", "/proc", "/root", "/run", "/sbin", "/srv", "/sys",
+    "/usr", "/usr/bin", "/usr/lib", "/usr/local", "/usr/sbin", "/var", "/var/lib",
+    "/var/log",
+]
+
+# Files under these directories are treated as critical configuration
+# (editing, overwriting, sed -i, tee, redirections...).
+critical_config_paths = [
+    "/etc", "/boot", "/usr/lib/systemd", "/lib/systemd", "/var/spool/cron",
+]
+
+# Deletions whose targets are ALL inside these glob patterns never ask.
+# Example: ignore_paths = ["/tmp/*", "/home/*/scratch/*"]
+ignore_paths = []
+
+# Removing any of these packages is flagged as CRITICAL.
+# Covers both amd64 (x86_64) and arm64 (aarch64: Raspberry Pi, ARM NAS/servers)
+# boot chains; packages that do not exist on the local architecture are harmless.
+essential_packages = [
+    "apt", "base-files", "bash", "coreutils", "dpkg", "init", "libc6", "login",
+    "openssh-server", "passwd", "sudo", "systemd", "systemd-sysv", "util-linux",
+    "netplan.io", "network-manager", "ifupdown", "ca-certificates",
+    # Bootloaders (amd64 + arm64)
+    "grub-common", "grub-pc", "grub-efi-amd64", "grub-efi-amd64-signed",
+    "grub-efi-arm64", "grub-efi-arm64-signed", "shim-signed", "flash-kernel",
+    "u-boot-rpi", "raspi-firmware", "raspberrypi-bootloader",
+    # Kernels (amd64 + arm64)
+    "linux-image-generic", "linux-image-amd64", "linux-image-arm64",
+    "linux-image-raspi", "linux-image-rpi-v8", "linux-image-rpi-2712",
+    "raspberrypi-kernel",
+]
+
+# Stopping / restarting / disabling these services is flagged as CRITICAL.
+critical_services = [
+    "ssh", "sshd", "systemd-networkd", "NetworkManager", "networking",
+    "systemd-resolved", "dbus", "systemd-logind", "docker", "containerd",
+    "nginx", "apache2", "mysql", "mariadb", "postgresql", "smbd", "nfs-server",
+    "ufw", "firewalld", "nftables", "cron",
+]
+
+# -----------------------------------------------------------------------------
+#  Categories of critical commands.
+#  - enabled:  false disables the whole category.
+#  - commands: names that wake bash-guard up. Glob patterns are allowed ("mkfs*").
+#              Remove a name to stop guarding it; add a name to guard it with the
+#              category's analyzer (or a generic warning if it is unknown).
+#  You can also create your own categories:  [categories.mytools]
+# -----------------------------------------------------------------------------
+
+[categories.delete]
+enabled = true
+commands = ["rm", "rmdir", "unlink", "shred", "wipe", "srm", "find"]
+
+[categories.firewall]
+enabled = true
+commands = [
+    "iptables", "ip6tables", "iptables-legacy", "ip6tables-legacy", "iptables-nft",
+    "ip6tables-nft", "iptables-restore", "ip6tables-restore", "nft", "ufw",
+    "firewall-cmd", "ebtables", "arptables",
+]
+
+[categories.network]
+enabled = true
+commands = [
+    "ip", "ifconfig", "ifdown", "ifup", "nmcli", "netplan", "route", "dhclient",
+    "hostnamectl", "hostname", "wg-quick", "resolvectl",
+]
+
+[categories.packages]
+enabled = true
+commands = [
+    "apt", "apt-get", "aptitude", "dpkg", "snap", "flatpak", "pip", "pip3",
+    "do-release-upgrade",
+]
+
+[categories.services]
+enabled = true
+commands = ["systemctl", "service", "update-rc.d", "journalctl"]
+
+[categories.power]
+enabled = true
+commands = ["reboot", "shutdown", "poweroff", "halt", "init", "telinit"]
+
+[categories.disk]
+enabled = true
+commands = [
+    "mkfs", "mkfs.*", "mke2fs", "mkswap", "fdisk", "sfdisk", "cfdisk", "gdisk",
+    "sgdisk", "parted", "wipefs", "dd", "mount", "umount", "swapoff", "lvremove",
+    "vgremove", "pvremove", "lvreduce", "lvresize", "mdadm", "zpool", "zfs",
+    "cryptsetup", "blkdiscard", "resize2fs",
+]
+
+[categories.permissions]
+enabled = true
+commands = ["chmod", "chown", "chgrp", "setfacl", "chattr"]
+
+[categories.users]
+enabled = true
+commands = [
+    "userdel", "deluser", "usermod", "passwd", "groupdel", "delgroup", "gpasswd",
+    "chpasswd", "chage",
+]
+
+[categories.processes]
+enabled = true
+commands = ["kill", "killall", "pkill"]
+
+[categories.overwrite]
+enabled = true
+commands = ["mv", "cp", "truncate", "ln", "rsync"]
+
+[categories.config]
+enabled = true
+commands = ["nano", "vi", "vim", "nvim", "emacs", "sed", "tee"]
+
+[categories.cron]
+enabled = true
+commands = ["crontab"]
+
+[categories.containers]
+enabled = true
+commands = ["docker", "podman", "kubectl", "helm", "virsh", "lxc", "qm", "pct"]
+
+[categories.system]
+enabled = true
+commands = [
+    "sysctl", "rmmod", "modprobe", "update-grub", "grub-install", "grub-mkconfig",
+    "update-initramfs", "timedatectl", "date", "hwclock",
+]
+
+# -----------------------------------------------------------------------------
+#  Custom rules: your own critical actions with your own message.
+#  - command:     command name (glob allowed)
+#  - subcommands: optional; matches when the first non-option arguments start
+#                 with any of these (e.g. "volume rm"). Empty = any use.
+#  - risk:        "low" | "medium" | "high" | "critical"
+#  - message_en / message_es: explanation shown in the warning
+# -----------------------------------------------------------------------------
+# [[custom]]
+# command = "git"
+# subcommands = ["push --force", "reset --hard", "clean"]
+# risk = "high"
+# message_en = "Rewrites or discards Git history / uncommitted work."
+# message_es = "Reescribe o descarta historial de Git / trabajo sin confirmar."

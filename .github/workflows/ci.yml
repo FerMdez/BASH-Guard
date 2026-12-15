@@ -1,0 +1,80 @@
+# Continuous integration for contributions (pull requests and pushes).
+# Releases and the APT repository are published by the maintainer's release
+# process; this workflow only builds and tests.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Native amd64 and arm64 runners.
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy (correctness)
+        run: cargo clippy --locked --all-targets -- -D clippy::correctness -D clippy::suspicious
+      - name: Unit tests
+        run: cargo test --locked
+      - name: Release build + smoke test
+        run: |
+          cargo build --release --locked
+          scripts/smoke-test.sh
+      - name: Shell scripts (shellcheck)
+        run: |
+          sudo apt-get install -y -qq shellcheck
+          shellcheck -s sh packaging/debian/postinst packaging/debian/prerm packaging/debian/postrm packaging/cron/bash-guard packaging/shell/profile.sh
+          shellcheck -s bash scripts/*.sh packaging/shell/bash-guard.bash
+      - name: Release metadata and licences
+        run: |
+          scripts/check-release.sh --allow-unreleased
+          scripts/third-party-licenses.sh --check
+
+  package:
+    name: Debian package (${{ matrix.arch }}, ${{ matrix.image }})
+    runs-on: ${{ matrix.runner }}
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04,     image: "debian:12" }
+          - { arch: amd64, runner: ubuntu-24.04,     image: "ubuntu:24.04" }
+          - { arch: arm64, runner: ubuntu-24.04-arm, image: "debian:12" }
+          - { arch: arm64, runner: ubuntu-24.04-arm, image: "ubuntu:24.04" }
+    steps:
+      - uses: actions/checkout@v4
+      # Built in Debian 12 (glibc 2.36): installs on Debian 12+ / Ubuntu 24.04+.
+      - name: Build .deb (Debian 12)
+        run: |
+          docker run --rm -v "$PWD":/src -w /src rust:1-bookworm bash -c \
+            'apt-get update -qq && apt-get install -y -qq --no-install-recommends lintian jq >/dev/null &&
+             BG_STRICT=1 scripts/build-deb.sh --arch ${{ matrix.arch }} &&
+             lintian --fail-on error --display-info --suppress-tags-from-file packaging/lintian-overrides.txt dist/*.deb'
+      - name: Install / upgrade / remove / purge in a clean container
+        run: |
+          docker run --rm -v "$PWD":/src -w /src ${{ matrix.image }} \
+            scripts/test-deb-lifecycle.sh dist/bash-guard_*_${{ matrix.arch }}.deb
+      - uses: actions/upload-artifact@v4
+        if: matrix.image == 'debian:12'
+        with:
+          name: bash-guard-deb-${{ matrix.arch }}
+          path: dist/*.deb

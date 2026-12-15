@@ -1,0 +1,113 @@
+# shellcheck shell=bash
+# bash completion for bash-guard
+# /usr/share/bash-completion/completions/bash-guard
+#
+# The command name itself (`bash-g<TAB>` -> `bash-guard`, `bash<TAB>` lists it)
+# is completed by Bash from PATH, because /usr/bin/bash-guard is installed there.
+
+_bash_guard() {
+  local cur prev words cword
+  if declare -F _init_completion >/dev/null 2>&1; then
+    _init_completion || return
+  else
+    COMPREPLY=()
+    cur=${COMP_WORDS[COMP_CWORD]}
+    prev=${COMP_WORDS[COMP_CWORD-1]}
+    words=("${COMP_WORDS[@]}")
+    cword=$COMP_CWORD
+  fi
+
+  local commands="help status explain rules trash config lang enable disable reload version"
+  local opts="-h --help -V --version"
+
+  if (( cword == 1 )); then
+    COMPREPLY=( $(compgen -W "$commands $opts" -- "$cur") )
+    return
+  fi
+
+  local sub=${words[1]}
+  case $sub in
+    help|-h|--help)
+      (( cword == 2 )) && COMPREPLY=( $(compgen -W "trash config rules" -- "$cur") )
+      ;;
+    lang|language|idioma)
+      (( cword == 2 )) && COMPREPLY=( $(compgen -W "en es" -- "$cur") )
+      ;;
+    disable)
+      COMPREPLY=( $(compgen -W "-y --yes" -- "$cur") )
+      ;;
+    explain)
+      # Complete a command line: command names first, files afterwards.
+      if (( cword == 2 )); then
+        COMPREPLY=( $(compgen -c -- "$cur") )
+      else
+        COMPREPLY=( $(compgen -f -- "$cur") )
+      fi
+      ;;
+    rules)
+      if (( cword == 2 )); then
+        COMPREPLY=( $(compgen -W "list add remove enable disable" -- "$cur") )
+      else
+        case ${words[2]} in
+          add)
+            if (( cword == 3 )); then
+              COMPREPLY=( $(compgen -W "$(bash-guard __complete categories 2>/dev/null)" -- "$cur") )
+            else
+              COMPREPLY=( $(compgen -c -- "$cur") )
+            fi
+            ;;
+          remove|rm|del)
+            COMPREPLY=( $(compgen -W "$(bash-guard __complete guarded 2>/dev/null)" -- "$cur") )
+            ;;
+          enable|disable)
+            (( cword == 3 )) && COMPREPLY=( $(compgen -W "$(bash-guard __complete categories 2>/dev/null)" -- "$cur") )
+            ;;
+        esac
+      fi
+      ;;
+    trash)
+      if (( cword == 2 )); then
+        COMPREPLY=( $(compgen -W "list restore info delete empty put purge setup path" -- "$cur") )
+      else
+        case ${words[2]} in
+          restore|undo|recover|info|show|delete|rm)
+            if [[ $prev == --to ]]; then
+              COMPREPLY=( $(compgen -f -- "$cur") )
+            elif [[ $cur == -* ]]; then
+              COMPREPLY=( $(compgen -W "--to --all -y" -- "$cur") )
+            else
+              COMPREPLY=( $(compgen -W "$(bash-guard __complete trash 2>/dev/null)" -- "$cur") )
+            fi
+            ;;
+          list|ls|empty)
+            COMPREPLY=( $(compgen -W "--all -y" -- "$cur") )
+            ;;
+          purge)
+            COMPREPLY=( $(compgen -W "--days --quiet" -- "$cur") )
+            ;;
+          put|add)
+            COMPREPLY=( $(compgen -f -- "$cur") )
+            ;;
+        esac
+      fi
+      ;;
+    config)
+      if (( cword == 2 )); then
+        COMPREPLY=( $(compgen -W "show edit get set path validate reset" -- "$cur") )
+      elif (( cword == 3 )) && [[ ${words[2]} == get || ${words[2]} == set ]]; then
+        compopt -o nospace 2>/dev/null
+        COMPREPLY=( $(compgen -W "$(bash-guard __complete keys 2>/dev/null)" -- "$cur") )
+        (( ${#COMPREPLY[@]} == 1 )) && COMPREPLY[0]+=" "
+      elif (( cword == 4 )) && [[ ${words[2]} == set ]]; then
+        case ${words[3]} in
+          general.language) COMPREPLY=( $(compgen -W "en es" -- "$cur") ) ;;
+          general.color) COMPREPLY=( $(compgen -W "auto always never" -- "$cur") ) ;;
+          general.min_risk) COMPREPLY=( $(compgen -W "low medium high critical" -- "$cur") ) ;;
+          *.enabled|*.unicode|*.allow_bypass|*.ssh_lockout_check|*.syslog) COMPREPLY=( $(compgen -W "true false" -- "$cur") ) ;;
+          trash.retention_days) COMPREPLY=( $(compgen -W "7 15 30 60 90" -- "$cur") ) ;;
+        esac
+      fi
+      ;;
+  esac
+}
+complete -F _bash_guard bash-guard
