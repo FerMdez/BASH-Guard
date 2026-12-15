@@ -1,0 +1,51 @@
+Package: bash-guard-archive-keyring
+Architecture: all
+Version: 2026.12.15
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Maintainer: Fernando Méndez Torrubiano <45081533+FerMdez@users.noreply.github.com>
+Installed-Size: 36
+Filename: pool/main/b/bash-guard-archive-keyring/bash-guard-archive-keyring_2026.12.15_all.deb
+Size: 2140
+MD5sum: 8ab01a059579537a6113c750698ca9d6
+SHA1: c3227ecb3b53f43cc8ed599450fd60abaa955a8f
+SHA256: b3ca85f2297f25aa1b58717b5779ad40330941539d7bb0dacc8843ecf52cb55f
+SHA512: f8126503d16928bbfec215983271ab26f7128860a636cf928c31a4b0b6fb97bd25e3b07bd76c155c8e7d3817db7f5000f032c503a9cacb24a75dc391f092da10
+Homepage: https://bash-guard.fermdez.net/
+Description: OpenPGP keyring of the bash-guard APT repository
+ This package contains the public key(s) used to sign the bash-guard APT
+ repository, installed as /usr/share/keyrings/bash-guard-archive-keyring.gpg and referenced by
+ the "signed-by" option of /etc/apt/sources.list.d/bash-guard.sources.
+ .
+ Keeping it installed lets APT receive key extensions and rotations
+ automatically.
+
+Package: bash-guard
+Architecture: amd64
+Version: 1.0.0-1
+Priority: optional
+Section: admin
+Maintainer: Fernando Méndez Torrubiano <45081533+FerMdez@users.noreply.github.com>
+Installed-Size: 2040
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), bash (>= 4.4), init-system-helpers (>= 1.54~)
+Recommends: bash-completion, bash-guard-archive-keyring
+Filename: pool/main/b/bash-guard/bash-guard_1.0.0-1_amd64.deb
+Size: 736616
+MD5sum: cabc97af2870b992523d2cccaffdcd04
+SHA1: dd30376345f7e3a265288a19270e5a8d4b33d346
+SHA256: 469e9d2684213f682dacef70cfa50aaa9fd732d24b3c934515eccab27b0e2f67
+SHA512: c08ba61f360fef18b54f05e2364904404c3dff6d3329e39f6ce5953f844c80593699c54d9df37660dff5342689750c0cae4bd84e725ab8b9dffeb01c08d19953
+Homepage: https://bash-guard.fermdez.net/
+Description: safety net for critical commands typed in Bash
+ bash-guard intercepts critical commands typed in interactive Bash sessions
+ (rm, firewall and network changes, package removals, service stops, disk
+ formatting, reboots, edits of critical configuration...) and, before running
+ them, shows what they will do, a simulation of the consequences and a
+ confirmation question that defaults to "No".
+ .
+ Deleted files and directories can be moved to a recycle bin instead, which
+ is purged automatically after a configurable number of days (30 by default).
+ .
+ Designed for production servers and NAS. English and Spanish interface.
+

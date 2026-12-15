@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bash-guard — APT repository</title>
+<meta name="description" content="Official signed APT repository of bash-guard for Debian and Ubuntu (amd64, arm64).">
+<style>
+  :root { color-scheme: light dark; --a: #2f81f7; }
+  body { font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { margin-bottom: .2rem; } .sub { margin-top: 0; opacity: .75; }
+  pre { background: rgba(127,127,127,.12); padding: 1rem; border-radius: 8px; overflow-x: auto; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid rgba(127,127,127,.25); }
+  a { color: var(--a); } footer { margin-top: 3rem; font-size: .9em; opacity: .75; }
+</style>
+</head>
+<body>
+<h1>🛡️ bash-guard — APT repository</h1>
+<p class="sub">Signed Debian/Ubuntu repository · <code>amd64</code> · <code>arm64</code></p>
+
+<h2>Install</h2>
+<pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://fermdez.github.io/BASH-Guard/bash-guard-archive-keyring.gpg \
+  | sudo tee /etc/apt/keyrings/bash-guard-archive-keyring.gpg &gt; /dev/null
+sudo tee /etc/apt/sources.list.d/bash-guard.sources &gt; /dev/null &lt;&lt;'SRC'
+Types: deb
+URIs: https://fermdez.github.io/BASH-Guard
+Suites: stable
+Components: main
+Signed-By: /etc/apt/keyrings/bash-guard-archive-keyring.gpg
+SRC
+sudo apt update &amp;&amp; sudo apt install bash-guard</code></pre>
+<p>Optionally install <code>bash-guard-archive-keyring</code> so that future key extensions and rotations are applied automatically.</p>
+
+<h2>Signing keys</h2>
+<ul>
+<li><code>4484 60BF A2B7 A331 F0C7 CA0A 74BE 1C74 B894 FE1A</code> — expires 2029-12-14</li>
+</ul>
+<p>Keyring: <a href="bash-guard-archive-keyring.gpg">binary</a> · <a href="bash-guard-archive-keyring.asc">ASCII-armoured</a></p>
+
+<h2>Packages</h2>
+<table>
+<thead><tr><th>Package</th><th>Version</th><th>Arch</th><th>File</th></tr></thead>
+<tbody>
+<tr><td><code>bash-guard-archive-keyring</code></td><td>2026.12.15</td><td>all</td><td><a href="pool/main/b/bash-guard-archive-keyring/bash-guard-archive-keyring_2026.12.15_all.deb">bash-guard-archive-keyring_2026.12.15_all.deb</a></td></tr>
+<tr><td><code>bash-guard</code></td><td>1.0.0-1</td><td>amd64</td><td><a href="pool/main/b/bash-guard/bash-guard_1.0.0-1_amd64.deb">bash-guard_1.0.0-1_amd64.deb</a></td></tr>
+<tr><td><code>bash-guard</code></td><td>1.0.0-1</td><td>arm64</td><td><a href="pool/main/b/bash-guard/bash-guard_1.0.0-1_arm64.deb">bash-guard_1.0.0-1_arm64.deb</a></td></tr>
+</tbody>
+</table>
+
+<footer>
+<p><a href="https://bash-guard.fermdez.net/">Website</a> · <a href="https://github.com/FerMdez/BASH-Guard">Source code</a> · <a href="https://github.com/FerMdez/BASH-Guard/wiki">Documentation</a> · <a href="https://github.com/sponsors/FerMdez">Sponsor</a> · GPL-3.0-only</p>
+</footer>
+</body>
+</html>

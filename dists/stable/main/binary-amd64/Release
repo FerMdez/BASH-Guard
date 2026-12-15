@@ -1,0 +1,5 @@
+Archive: stable
+Origin: bash-guard
+Label: bash-guard
+Component: main
+Architecture: amd64
