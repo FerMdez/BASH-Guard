@@ -8,34 +8,34 @@
  Usuario teclea:  rm -r proyecto  ⏎
         │
         ▼
- ┌───────────────────────── Bash interactiva ─────────────────────────┐
- │  /etc/bash.bashrc ──► /usr/share/bash-guard/bash-guard.bash         │
- │        eval "$(bash-guard init bash)"   (una vez por shell)          │
- │                                                                      │
- │  rm() { __bash_guard_exec 'rm' "$@"; }      ← función envoltorio     │
- │  sudo() { …check --sudo… ; command sudo "$@"; }                      │
- │                                                                      │
- │  __bash_guard_exec rm -r proyecto                                    │
- │     ├─► bash-guard check -- rm -r proyecto   (argumentos YA expandidos)
- │     │        exit 0 → command rm -r proyecto                         │
- │     │        exit 1 → cancelado (return 1)                           │
- │     │        exit 2 → movido a la papelera (return 0)                │
- └─────┴────────────────────────────────────────────────────────────────┘
+ ┌──────────────────────────── Bash interactiva ────────────────────────────┐
+ │  /etc/bash.bashrc ──► /usr/share/bash-guard/bash-guard.bash              │
+ │        eval "$(bash-guard init bash)"   (una vez por shell)              │
+ │                                                                          │
+ │  rm() { __bash_guard_exec 'rm' "$@"; }      ← función envoltorio         │
+ │  sudo() { …check --sudo… ; command sudo "$@"; }                          │
+ │                                                                          │
+ │  __bash_guard_exec rm -r proyecto                                        │
+ │     ├─► bash-guard check -- rm -r proyecto   (argumentos YA expandidos)  │
+ │     │        exit 0 → command rm -r proyecto                             │
+ │     │        exit 1 → cancelado (return 1)                               │
+ │     │        exit 2 → movido a la papelera (return 0)                    │
+ └─────┴────────────────────────────────────────────────────────────────────┘
                     │
                     ▼
- ┌────────────────────── bash-guard check (Rust) ─────────────────────┐
- │ config::load()  →  /etc/bash-guard/config.toml (+ valores por defecto)
- │ i18n::set_lang  →  en / es                                          │
- │ analysis::analyze(ctx)                                              │
- │    ├─ category_of("rm") = "delete"  → delete::analyze               │
- │    ├─ Verdict::Safe   → exit 0 (sin preguntar)                      │
- │    └─ Verdict::Risky(Analysis{risk, action, effects, warnings, trash})
- │ + reglas [[custom]]  + filtro min_risk                              │
- │ render::card()  → /dev/tty (colores, Unicode, ancho del terminal)   │
- │ leer respuesta de /dev/tty  (por defecto: No)                       │
- │ audit::log()    → syslog                                            │
- │ trash::put()    → /var/lib/bash-guard/trash/<uid>/                  │
- └─────────────────────────────────────────────────────────────────────┘
+ ┌───────────────────────── bash-guard check (Rust) ────────────────────────┐
+ │ config::load()  →  /etc/bash-guard/config.toml (+ valores por defecto)   │
+ │ i18n::set_lang  →  en / es                                               │
+ │ analysis::analyze(ctx)                                                   │
+ │    ├─ category_of("rm") = "delete"  → delete::analyze                    │
+ │    ├─ Verdict::Safe   → exit 0 (sin preguntar)                           │
+ │    └─ Verdict::Risky(Analysis{risk, action, effects, warnings, trash})   │
+ │ + reglas [[custom]]  + filtro min_risk                                   │
+ │ render::card()  → /dev/tty (colores, Unicode, ancho del terminal)        │
+ │ leer respuesta de /dev/tty  (por defecto: No)                            │
+ │ audit::log()    → syslog                                                 │
+ │ trash::put()    → /var/lib/bash-guard/trash/<uid>/                       │
+ └──────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### ¿Por qué funciones envoltorio y no `trap DEBUG`?

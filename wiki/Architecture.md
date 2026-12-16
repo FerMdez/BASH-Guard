@@ -8,34 +8,34 @@
  The user types:  rm -r project  ⏎
         │
         ▼
- ┌───────────────────────── interactive Bash ─────────────────────────┐
- │  /etc/bash.bashrc ──► /usr/share/bash-guard/bash-guard.bash         │
- │        eval "$(bash-guard init bash)"   (once per shell)            │
- │                                                                      │
- │  rm() { __bash_guard_exec 'rm' "$@"; }      ← wrapper function       │
- │  sudo() { …check --sudo… ; command sudo "$@"; }                      │
- │                                                                      │
- │  __bash_guard_exec rm -r project                                     │
- │     ├─► bash-guard check -- rm -r project   (arguments ALREADY expanded)
- │     │        exit 0 → command rm -r project                          │
- │     │        exit 1 → cancelled (return 1)                           │
- │     │        exit 2 → moved to the recycle bin (return 0)            │
- └─────┴────────────────────────────────────────────────────────────────┘
+ ┌──────────────────────────── interactive Bash ───────────────────────────┐
+ │  /etc/bash.bashrc ──► /usr/share/bash-guard/bash-guard.bash             │
+ │        eval "$(bash-guard init bash)"   (once per shell)                │
+ │                                                                         │
+ │  rm() { __bash_guard_exec 'rm' "$@"; }      ← wrapper function          │
+ │  sudo() { …check --sudo… ; command sudo "$@"; }                         │
+ │                                                                         │
+ │  __bash_guard_exec rm -r project                                        │
+ │     ├─► bash-guard check -- rm -r project   (arguments ALREADY expanded)│
+ │     │        exit 0 → command rm -r project                             │
+ │     │        exit 1 → cancelled (return 1)                              │
+ │     │        exit 2 → moved to the recycle bin (return 0)               │
+ └─────┴───────────────────────────────────────────────────────────────────┘
                     │
                     ▼
- ┌────────────────────── bash-guard check (Rust) ─────────────────────┐
- │ config::load()  →  /etc/bash-guard/config.toml (+ defaults)         │
- │ i18n::set_lang  →  en / es                                          │
- │ analysis::analyze(ctx)                                              │
- │    ├─ category_of("rm") = "delete"  → delete::analyze               │
- │    ├─ Verdict::Safe   → exit 0 (no question)                        │
- │    └─ Verdict::Risky(Analysis{risk, action, effects, warnings, trash})
- │ + [[custom]] rules  + min_risk filter                               │
- │ render::card()  → /dev/tty (colours, Unicode, terminal width)       │
- │ read the answer from /dev/tty  (default: No)                        │
- │ audit::log()    → syslog                                            │
- │ trash::put()    → /var/lib/bash-guard/trash/<uid>/                  │
- └─────────────────────────────────────────────────────────────────────┘
+ ┌──────────────────────── bash-guard check (Rust) ────────────────────────┐
+ │ config::load()  →  /etc/bash-guard/config.toml (+ defaults)             │
+ │ i18n::set_lang  →  en / es                                              │
+ │ analysis::analyze(ctx)                                                  │
+ │    ├─ category_of("rm") = "delete"  → delete::analyze                   │
+ │    ├─ Verdict::Safe   → exit 0 (no question)                            │
+ │    └─ Verdict::Risky(Analysis{risk, action, effects, warnings, trash})  │
+ │ + [[custom]] rules  + min_risk filter                                   │
+ │ render::card()  → /dev/tty (colours, Unicode, terminal width)           │
+ │ read the answer from /dev/tty  (default: No)                            │
+ │ audit::log()    → syslog                                                │
+ │ trash::put()    → /var/lib/bash-guard/trash/<uid>/                      │
+ └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Why wrapper functions and not `trap DEBUG`?
