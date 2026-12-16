@@ -49,3 +49,31 @@ Description: safety net for critical commands typed in Bash
  .
  Designed for production servers and NAS. English and Spanish interface.
 
+Package: bash-guard
+Architecture: arm64
+Version: 1.1.0-1
+Priority: optional
+Section: admin
+Maintainer: Fernando Méndez Torrubiano <45081533+FerMdez@users.noreply.github.com>
+Installed-Size: 1768
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), bash (>= 4.4), init-system-helpers (>= 1.54~)
+Recommends: bash-completion, bash-guard-archive-keyring
+Filename: pool/main/b/bash-guard/bash-guard_1.1.0-1_arm64.deb
+Size: 638272
+MD5sum: d164c293354c3cfe5c36b4f3f077600b
+SHA1: 5dbe354b79bf5d398e3db51ff2bc36d4acb55f91
+SHA256: 8bc0128eb544a2f47c0824cda8cc56bf11592eeedc5fac4e0ffbef6b2cd39c90
+SHA512: e398907f83ff9bceec31daca0f470f3277c2fd20a35c48ed07afb78e3c307e1fbd0c5d195b2c8bfdf3c554ee1be9af2cf558326d86c64b5d5ea1aa427fe017de
+Homepage: https://bash-guard.fermdez.net/
+Description: safety net for critical commands typed in Bash
+ bash-guard intercepts critical commands typed in interactive Bash sessions
+ (rm, firewall and network changes, package removals, service stops, disk
+ formatting, reboots, edits of critical configuration...) and, before running
+ them, shows what they will do, a simulation of the consequences and a
+ confirmation question that defaults to "No".
+ .
+ Deleted files and directories can be moved to a recycle bin instead, which
+ is purged automatically after a configurable number of days (30 by default).
+ .
+ Designed for production servers and NAS. English and Spanish interface.
+
