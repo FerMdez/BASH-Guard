@@ -211,6 +211,14 @@ install -d "$PKG/usr/share/man/man1"
 gzip -9n -c packaging/man/bash-guard.1 > "$PKG/usr/share/man/man1/$NAME.1.gz"
 chmod 0644 "$PKG/usr/share/man/man1/$NAME.1.gz"
 
+# "bashguard": alternative command name, a plain alias of "bash-guard".
+# Relative symlinks in the same directory (Debian Policy §10.5); the man page
+# and the Bash completion follow the alias as well.
+ALIAS=bashguard
+ln -s "$NAME"            "$PKG/usr/bin/$ALIAS"
+ln -s "$NAME.1.gz"       "$PKG/usr/share/man/man1/$ALIAS.1.gz"
+ln -s "$NAME"            "$PKG/usr/share/bash-completion/completions/$ALIAS"
+
 # --- Documentation (Debian Policy §12.7, §12.5) -------------------------------
 DOC=$PKG/usr/share/doc/$NAME
 install -d "$DOC"

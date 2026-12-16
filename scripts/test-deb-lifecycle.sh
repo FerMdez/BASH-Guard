@@ -91,6 +91,9 @@ smoke_test() {
 integrity_test() {
   check "dpkg --verify reports no modified files" bash -c '! dpkg --verify bash-guard | grep -v " c /etc/" | grep -q .'
   check "/usr/bin/bash-guard owned by the package" bash -c 'dpkg -S /usr/bin/bash-guard | grep -q "^bash-guard:"'
+  check "/usr/bin/bashguard alias owned by the package" bash -c 'dpkg -S /usr/bin/bashguard | grep -q "^bash-guard:"'
+  check "bashguard alias runs bash-guard"        bash -c '[ "$(bashguard --version)" = "$(bash-guard --version)" ]'
+  check "bashguard man page alias installed"     test -s /usr/share/man/man1/bashguard.1.gz
   check "man page installed"                     test -s /usr/share/man/man1/bash-guard.1.gz
   check "copyright file installed"               test -s /usr/share/doc/bash-guard/copyright
   check "changelog.Debian installed"             test -s /usr/share/doc/bash-guard/changelog.Debian.gz
@@ -185,6 +188,7 @@ bash-guard config set trash.retention_days 21 >/dev/null
 "${APT[@]}" remove bash-guard >/dev/null
 check "package state is 'rc'"            test "$(pkg_state)" = rc
 check "binary removed"                   test ! -e /usr/bin/bash-guard
+check "bashguard alias removed"          test ! -L /usr/bin/bashguard
 check "hook removed from /etc/bash.bashrc" bash -c '! grep -qF "# >>> bash-guard >>>" /etc/bash.bashrc'
 check "configuration kept"               test -s /etc/bash-guard/config.toml
 check "interactive shells still work"    bash -c "bash -ic 'true' </dev/null 2>/dev/null"

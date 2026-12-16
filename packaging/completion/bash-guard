@@ -1,9 +1,11 @@
 # shellcheck shell=bash
-# bash completion for bash-guard
+# bash completion for bash-guard (and its alias bashguard)
 # /usr/share/bash-completion/completions/bash-guard
+# /usr/share/bash-completion/completions/bashguard -> bash-guard
 #
 # The command name itself (`bash-g<TAB>` -> `bash-guard`, `bash<TAB>` lists it)
-# is completed by Bash from PATH, because /usr/bin/bash-guard is installed there.
+# is completed by Bash from PATH, because /usr/bin/bash-guard and the
+# /usr/bin/bashguard alias are installed there.
 
 _bash_guard() {
   local cur prev words cword
@@ -110,4 +112,4 @@ _bash_guard() {
       ;;
   esac
 }
-complete -F _bash_guard bash-guard
+complete -F _bash_guard bash-guard bashguard

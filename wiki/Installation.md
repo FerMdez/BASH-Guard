@@ -120,12 +120,15 @@ The `postinst` script of the package:
    - If you disable the timer (`systemctl disable bash-guard-purge.timer`), upgrades respect it.
 5. Installs **Bash completion** (`/usr/share/bash-completion/completions/bash-guard`) and the man page
    (`man bash-guard`).
+6. Provides the **`bashguard` alias** (`/usr/bin/bashguard` → `bash-guard`), with its own completion
+   and man page (`man bashguard`).
 
 ### Installed files
 
 | Path | Purpose |
 |---|---|
 | `/usr/bin/bash-guard` | Binary (Rust) |
+| `/usr/bin/bashguard` | Alias of `bash-guard` (symlink): both names work the same |
 | `/etc/bash-guard/config.toml` | Master configuration (generated at installation) |
 | `/usr/share/bash-guard/bash-guard.bash` | Hook for interactive shells |
 | `/usr/share/bash-guard/config.toml.default` | Reference copy of the default configuration |

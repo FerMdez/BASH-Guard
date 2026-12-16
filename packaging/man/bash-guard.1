@@ -1,13 +1,22 @@
-.TH BASH-GUARD 1 "December 2026" "bash-guard 1.0.0" "User Commands"
+.TH BASH-GUARD 1 "December 2026" "bash-guard 1.1.0" "User Commands"
 .SH NAME
-bash-guard \- safety net for critical Bash commands: explain, simulate and confirm
+bash-guard, bashguard \- safety net for critical Bash commands: explain, simulate and confirm
 .SH SYNOPSIS
 .B bash-guard
+[\fIcommand\fR] [\fIoptions\fR]
+.br
+.B bashguard
 [\fIcommand\fR] [\fIoptions\fR]
 .br
 .B bash-guard
 .BR \-h | \-\-help | help " [" trash | config | rules ]
 .SH DESCRIPTION
+.B bashguard
+is an alias of
+.BR bash-guard :
+both names run the same program and accept exactly the same commands and
+options.
+.PP
 .B bash-guard
 protects production servers, NAS and other critical machines from mistakes
 typed in an interactive Bash session.
@@ -148,7 +157,7 @@ bash-guard is a safety net against human mistakes, not a security boundary: it
 protects interactive Bash sessions, not other shells, programs or malicious
 users (who can always run \fBcommand\fR or call \fI/usr/bin/rm\fR directly).
 .SH VERSION
-bash-guard 1.0.0
+bash-guard 1.1.0
 .SH AUTHOR
 Fernando M\['e]ndez Torrubiano
 .br

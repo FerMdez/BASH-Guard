@@ -4,7 +4,12 @@
 
 ```text
 bash-guard <comando> [opciones]
+bashguard <comando> [opciones]     # alias, mismo comportamiento
 ```
+
+> [!NOTE]  
+> `bashguard` (sin guion) es un alias de `bash-guard`: todos los comandos de esta página funcionan
+> con cualquiera de los dos nombres.
 
 ## Ayuda e información
 

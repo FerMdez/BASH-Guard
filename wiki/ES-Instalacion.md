@@ -122,12 +122,15 @@ El script `postinst` del paquete:
      respetan tu decisión.
 5. Instala el **autocompletado** (`/usr/share/bash-completion/completions/bash-guard`) y la página
    de manual (`man bash-guard`).
+6. Ofrece el **alias `bashguard`** (`/usr/bin/bashguard` → `bash-guard`), con su propio
+   autocompletado y página de manual (`man bashguard`).
 
 ### Ficheros instalados
 
 | Ruta | Función |
 |---|---|
 | `/usr/bin/bash-guard` | Binario (Rust) |
+| `/usr/bin/bashguard` | Alias de `bash-guard` (enlace simbólico): ambos nombres funcionan igual |
 | `/etc/bash-guard/config.toml` | Configuración maestra (generada en la instalación) |
 | `/usr/share/bash-guard/bash-guard.bash` | Gancho para shells interactivas |
 | `/usr/share/bash-guard/config.toml.default` | Copia de referencia de la configuración por defecto |

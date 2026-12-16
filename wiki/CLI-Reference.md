@@ -4,7 +4,11 @@
 
 ```text
 bash-guard <command> [options]
+bashguard <command> [options]     # alias, identical behaviour
 ```
+
+> [!NOTE]  
+> `bashguard` (no hyphen) is an alias of `bash-guard`: every command below works with either name.
 
 ## Help and information
 

@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-16
+
+### Added
+- New `bashguard` command: an alias of `bash-guard` (symlink `/usr/bin/bashguard`) that accepts
+  exactly the same commands and options. The man page (`man bashguard`), the Bash completion and
+  the portable `.tar.gz` include the alias too.
+
 ## [1.0.0] - 2026-12-14
 
 First public release.
@@ -42,5 +49,6 @@ First public release.
   `scripts/smoke-test.sh` and `scripts/test-deb-lifecycle.sh` (install, upgrade, remove,
   reinstall and purge in a clean container).
 
-[Unreleased]: https://github.com/FerMdez/BASH-Guard/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/FerMdez/BASH-Guard/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/FerMdez/BASH-Guard/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/FerMdez/BASH-Guard/releases/tag/v1.0.0
