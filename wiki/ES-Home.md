@@ -1,11 +1,15 @@
-# 🛡️ bash-guard — Wiki
+<p align="center">
+  <img src="https://raw.githubusercontent.com/FerMdez/BASH-Guard/master/media/logos/Emblema_Bash-Guard.png" alt="Logotipo de bash-guard" width="140">
+</p>
+
+# BASH-Guard — Wiki
 
 > 🌐 **Idioma:** Español · [English](Home.md)
 
 🌐 [Web oficial](https://bash-guard.fermdez.net/) · 📦 [Código fuente](https://github.com/FerMdez/BASH-Guard) ·
 ⬇️ [Releases](https://github.com/FerMdez/BASH-Guard/releases) · 💖 [Patrocinar](https://github.com/sponsors/FerMdez)
 
-**bash-guard** es una red de seguridad para servidores en producción, NAS y cualquier máquina Linux
+**BASH-Guard** es una red de seguridad para servidores en producción, NAS y cualquier máquina Linux
 (Debian / Ubuntu) donde un comando tecleado por error puede tener consecuencias graves.
 
 Cuando escribes en Bash un **comando crítico** (`rm`, cambios de cortafuegos o de red, desinstalar

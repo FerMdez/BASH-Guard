@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🛡️ bash-guard
+<img src="media/logos/Emblema_Bash-Guard.png" alt="bash-guard logo" width="200">
+
+# BASH-Guard
 
 **A safety net for critical commands on Linux servers and NAS.**
 Explains, simulates and asks for confirmation *before* a dangerous command runs.
@@ -27,7 +29,7 @@ Explains, simulates and asks for confirmation *before* a dangerous command runs.
 
 ---
 
-bash-guard intercepts critical commands typed in an interactive Bash session (`rm`, firewall and
+**BASH-Guard** intercepts critical commands typed in an interactive Bash session (`rm`, firewall and
 network changes, package removals, service stops, disk formatting, reboots, edits of critical
 configuration…). **After you press ENTER and before anything runs**, it shows:
 

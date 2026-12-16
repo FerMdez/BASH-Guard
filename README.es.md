@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🛡️ bash-guard
+<img src="media/logos/Emblema_Bash-Guard.png" alt="Logotipo de bash-guard" width="200">
+
+# BASH-Guard
 
 **Una red de seguridad para comandos críticos en servidores y NAS Linux.**
 Explica, simula y pide confirmación *antes* de que se ejecute un comando peligroso.
@@ -27,7 +29,7 @@ Explica, simula y pide confirmación *antes* de que se ejecute un comando peligr
 
 ---
 
-bash-guard intercepta los comandos críticos que se escriben en una sesión interactiva de Bash (`rm`,
+**BASH-Guard** intercepta los comandos críticos que se escriben en una sesión interactiva de Bash (`rm`,
 cambios de cortafuegos y de red, desinstalación de paquetes, parada de servicios, formateo de
 discos, reinicios, edición de configuración crítica…). **Después de pulsar ENTER y antes de que se
 ejecute nada**, muestra:
