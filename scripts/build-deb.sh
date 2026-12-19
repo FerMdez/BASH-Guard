@@ -307,19 +307,31 @@ debian_changelog() {
     /^[ \t]*$/ { flush(); next }
     { flush(); item = $0 }
     END { close_entry() }
-  ' CHANGELOG.md | while IFS= read -r line; do
-    if [[ $line == "@@TRAILER "* ]]; then
-      d=${line#@@TRAILER }
-      if [[ -n $d ]]; then
-        stamp=$(LC_ALL=C date -u -R -d "$d 12:00:00")
+  ' CHANGELOG.md | {
+    # Entries come newest first. Several releases may share the same day in
+    # CHANGELOG.md, but Debian requires every entry to be strictly older than
+    # the one above it (lintian: latest-changelog-entry-without-new-date), so
+    # same-day releases are stamped one minute apart (12:00, 11:59, ...).
+    prev_epoch=""
+    while IFS= read -r line; do
+      if [[ $line == "@@TRAILER "* ]]; then
+        d=${line#@@TRAILER }
+        if [[ -n $d ]]; then
+          epoch=$(LC_ALL=C date -u -d "$d 12:00:00" +%s)
+        else
+          epoch=$SOURCE_DATE_EPOCH
+        fi
+        if [[ -n $prev_epoch ]] && (( epoch >= prev_epoch )); then
+          epoch=$(( prev_epoch - 60 ))
+        fi
+        prev_epoch=$epoch
+        stamp=$(LC_ALL=C date -u -R -d "@$epoch")
+        printf ' -- %s  %s\n' "$MAINTAINER" "$stamp"
       else
-        stamp=$(LC_ALL=C date -u -R -d "@$SOURCE_DATE_EPOCH")
+        printf '%s\n' "$line"
       fi
-      printf ' -- %s  %s\n' "$MAINTAINER" "$stamp"
-    else
-      printf '%s\n' "$line"
-    fi
-  done
+    done
+  }
 }
 changelog_text=$(debian_changelog)
 if [[ $changelog_text != *"($DEB_VERSION)"* ]]; then

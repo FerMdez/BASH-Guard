@@ -342,39 +342,60 @@ pub struct UserInfo {
     pub shell: String,
 }
 
-unsafe fn passwd_to_info(pw: *const libc::passwd) -> Option<UserInfo> {
-    if pw.is_null() {
-        return None;
+/// Copies a possibly-NULL C string into an owned `String`.
+///
+/// # Safety
+/// `p` must be NULL or point to a valid NUL-terminated string.
+unsafe fn cstr_owned(p: *const libc::c_char) -> Option<String> {
+    if p.is_null() {
+        None
+    } else {
+        Some(CStr::from_ptr(p).to_string_lossy().into_owned())
     }
-    let pw = &*pw;
+}
+
+/// Builds a `UserInfo` from a `passwd` filled by `getpw*_r`.
+///
+/// # Safety
+/// The string fields of `pw` must be NULL or point to valid NUL-terminated
+/// strings (they live in the caller's buffer, which must still be alive).
+unsafe fn passwd_to_info(pw: &libc::passwd) -> Option<UserInfo> {
     Some(UserInfo {
-        name: CStr::from_ptr(pw.pw_name).to_string_lossy().into_owned(),
+        name: cstr_owned(pw.pw_name)?,
         uid: pw.pw_uid,
-        home: CStr::from_ptr(pw.pw_dir).to_string_lossy().into_owned(),
-        shell: CStr::from_ptr(pw.pw_shell).to_string_lossy().into_owned(),
+        home: cstr_owned(pw.pw_dir).unwrap_or_default(),
+        shell: cstr_owned(pw.pw_shell).unwrap_or_default(),
     })
 }
 
 pub fn user_by_uid(uid: u32) -> Option<UserInfo> {
-    // SAFETY: getpwuid_r writes into our buffers.
+    // SAFETY: getpwuid_r only writes into `pwd` and `buf`, both alive for the
+    // whole block. On success `res` == &pwd; we read `pwd` directly instead of
+    // dereferencing `res`.
     unsafe {
         let mut pwd: libc::passwd = std::mem::zeroed();
         let mut buf = vec![0 as libc::c_char; 16384];
         let mut res: *mut libc::passwd = std::ptr::null_mut();
-        libc::getpwuid_r(uid, &mut pwd, buf.as_mut_ptr(), buf.len(), &mut res);
-        passwd_to_info(res)
+        let rc = libc::getpwuid_r(uid, &mut pwd, buf.as_mut_ptr(), buf.len(), &mut res);
+        if rc != 0 || res.is_null() || !std::ptr::eq(res, &pwd) {
+            return None;
+        }
+        passwd_to_info(&pwd)
     }
 }
 
 pub fn user_by_name(name: &str) -> Option<UserInfo> {
     let c = CString::new(name).ok()?;
-    // SAFETY: getpwnam_r writes into our buffers.
+    // SAFETY: see user_by_uid.
     unsafe {
         let mut pwd: libc::passwd = std::mem::zeroed();
         let mut buf = vec![0 as libc::c_char; 16384];
         let mut res: *mut libc::passwd = std::ptr::null_mut();
-        libc::getpwnam_r(c.as_ptr(), &mut pwd, buf.as_mut_ptr(), buf.len(), &mut res);
-        passwd_to_info(res)
+        let rc = libc::getpwnam_r(c.as_ptr(), &mut pwd, buf.as_mut_ptr(), buf.len(), &mut res);
+        if rc != 0 || res.is_null() || !std::ptr::eq(res, &pwd) {
+            return None;
+        }
+        passwd_to_info(&pwd)
     }
 }
 
@@ -383,17 +404,18 @@ pub fn user_name(uid: u32) -> String {
 }
 
 pub fn group_name(gid: u32) -> String {
-    // SAFETY: getgrgid_r writes into our buffers.
+    // SAFETY: getgrgid_r only writes into `grp` and `buf`, both alive for the
+    // whole block. On success `res` == &grp; we read `grp` directly instead of
+    // dereferencing `res`, and `gr_name` (inside `buf`) is NULL-checked.
     unsafe {
         let mut grp: libc::group = std::mem::zeroed();
         let mut buf = vec![0 as libc::c_char; 16384];
         let mut res: *mut libc::group = std::ptr::null_mut();
-        libc::getgrgid_r(gid, &mut grp, buf.as_mut_ptr(), buf.len(), &mut res);
-        if res.is_null() {
-            gid.to_string()
-        } else {
-            CStr::from_ptr((*res).gr_name).to_string_lossy().into_owned()
+        let rc = libc::getgrgid_r(gid, &mut grp, buf.as_mut_ptr(), buf.len(), &mut res);
+        if rc != 0 || res.is_null() || !std::ptr::eq(res, &grp) {
+            return gid.to_string();
         }
+        cstr_owned(grp.gr_name).unwrap_or_else(|| gid.to_string())
     }
 }
 
@@ -407,8 +429,8 @@ pub fn group_exists(name: &str) -> bool {
         let mut grp: libc::group = std::mem::zeroed();
         let mut buf = vec![0 as libc::c_char; 16384];
         let mut res: *mut libc::group = std::ptr::null_mut();
-        libc::getgrnam_r(c.as_ptr(), &mut grp, buf.as_mut_ptr(), buf.len(), &mut res);
-        !res.is_null()
+        let rc = libc::getgrnam_r(c.as_ptr(), &mut grp, buf.as_mut_ptr(), buf.len(), &mut res);
+        rc == 0 && !res.is_null()
     }
 }
 
