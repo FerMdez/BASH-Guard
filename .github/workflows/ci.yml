@@ -90,7 +90,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD":/src -w /src ${{ matrix.image }} \
             scripts/test-deb-lifecycle.sh dist/bash-guard_*_${{ matrix.arch }}.deb
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.image == 'debian:12'
         with:
           name: bash-guard-deb-${{ matrix.arch }}

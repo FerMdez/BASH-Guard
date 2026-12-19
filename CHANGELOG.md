@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-19
+
+### Changed
+- Dependencies refreshed to their latest stable releases: `toml_edit` 0.25.22 (the rest of the
+  dependency tree — `libc`, `serde`, `serde_json`, `toml` and transitive crates — was already
+  current). No functional changes.
+
+
 ## [1.1.0] - 2026-12-16
 
 ### Added
@@ -49,6 +57,7 @@ First public release.
   `scripts/smoke-test.sh` and `scripts/test-deb-lifecycle.sh` (install, upgrade, remove,
   reinstall and purge in a clean container).
 
-[Unreleased]: https://github.com/FerMdez/BASH-Guard/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/FerMdez/BASH-Guard/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/FerMdez/BASH-Guard/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/FerMdez/BASH-Guard/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/FerMdez/BASH-Guard/releases/tag/v1.0.0

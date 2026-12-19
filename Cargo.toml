@@ -1,6 +1,6 @@
 [package]
 name = "bash-guard"
-version = "1.1.0"
+version = "1.1.1"
 edition = "2021"
 rust-version = "1.85"
 description = "Interactive safety net for critical Bash commands: explains, simulates and asks for confirmation before running them"
@@ -34,7 +34,7 @@ libc = "0.2.191"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 toml = "1.2.3"
-toml_edit = "0.25.21"
+toml_edit = "0.25.22"
 
 [profile.release]
 opt-level = 3
